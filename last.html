@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: sans-serif;
+            background-image: url(bg1.jpg);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            gap: 24px;
+        }
+
+        .center-gif {
+            width: 280px;
+            height: 280px;
+            object-fit: contain;
+            filter: drop-shadow(0 8px 24px rgba(0,0,0,0.3));
+            animation: floatGif 3s ease-in-out infinite;
+        }
+
+        @keyframes floatGif {
+            0%, 100% { transform: translateY(0px);   }
+            50%       { transform: translateY(-12px); }
+        }
+
+        .text-box {
+    background: rgba(255, 255, 255, 0.92);
+    padding: 20px 40px;
+    border-radius: 20px;
+    text-align: center;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18),
+                0 0 0 2px rgba(255,255,255,0.7);
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #333333;        /* ← dark text color */
+    max-width: 400px;
+    line-height: 1.6;
+}
+    </style>
+</head>
+<body>
+
+    <img class="center-gif" src="last.gif"> <!-- 🔁 change to your gif filename -->
+
+    <div class="text-box">
+        LOVE YOUUU ❤️❤️❤️  <!-- 🔁 change this to your text -->
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

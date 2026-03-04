@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>3D Image Carousel</title>
+<style>
+body{
+    margin:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    font-family:sans-serif;
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+    transition: background-image 0.8s ease-in-out;
+}
+
+.bg-overlay {
+    position: fixed;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    transition: opacity 1s ease-in-out;
+    z-index: 0;
+}
+
+.scene{
+    width:500px;
+    height:350px;
+    perspective:1000px;
+    position:relative;
+    z-index: 1;
+}
+
+.carousel{
+    width:100%;
+    height:100%;
+    position:absolute;
+    transform-style:preserve-3d;
+    transition:transform 1s;
+}
+
+.card{
+    position:absolute;
+    width:200px;
+    height:250px;
+    left:150px;
+    top:20px;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,0.5);
+    filter: blur(5px);
+    opacity: 0.5;
+    transition: filter 0.6s ease, opacity 0.6 ease;
+}
+
+.card img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    background-color: #000;
+}
+
+.click-left, .click-right{
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  z-index: 20;
+  cursor: pointer;
+}
+
+.click-left{
+  left: 0;
+}
+
+.click-right{
+  right: 0;
+}
+
+.card.active {
+    transform-origin: center center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    z-index: 10;
+    filter: blur(0px);
+    opacity: 1;
+}
+
+.balloon-btn {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    background: radial-gradient(circle at 35% 35%, #ff6ec7, #ff0080);
+    width: 70px;
+    height: 80px;
+    border-radius: 50% 50% 50% 50% / 55% 55% 45% 45%;
+    border: none;
+    cursor: pointer;
+    box-shadow: inset -6px -6px 12px rgba(0,0,0,0.2),
+                inset 3px 3px 8px rgba(255,255,255,0.4),
+                0 8px 20px rgba(0,0,0,0.3);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    animation: floatBalloon 2s ease-in-out infinite;
+}
+
+/* shiny glare on balloon */
+.balloon-btn::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    width: 18px;
+    height: 12px;
+    background: rgba(255,255,255,0.55);
+    border-radius: 50%;
+    transform: rotate(-35deg);
+}
+
+/* balloon knot at bottom */
+.balloon-btn::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 12px solid #cc0066;
+}
+
+.balloon-btn:hover {
+    transform: translateX(-50%) scale(1.15);
+    box-shadow: inset -6px -6px 12px rgba(0,0,0,0.2),
+                inset 3px 3px 8px rgba(255,255,255,0.4),
+                0 12px 28px rgba(0,0,0,0.4);
+}
+
+/* string below balloon */
+.balloon-string {
+    position: fixed;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1px;
+    height: 28px;
+    background: rgba(0,0,0,0.5);
+    z-index: 99;
+}
+
+@keyframes floatBalloon {
+    0%, 100% { transform: translateX(-50%) translateY(0px); }
+    50%       { transform: translateX(-50%) translateY(-8px); }
+}
+
+.explosion-video {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    mix-blend-mode: screen; /* makes black parts transparent, only colors show */
+}
+
+.card-label {
+    position: fixed;
+    bottom: 130px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    text-align: center;
+    min-width: 300px;
+    pointer-events: none;
+}
+
+/* First 3 cards style */
+.card-label.first {
+    font-family: 'Georgia', serif;
+    font-size: 42px;
+    font-weight: 700;
+    color: #ff0080;
+    text-shadow:
+        0 0 10px rgba(255, 0, 128, 0.8),
+        0 0 20px rgba(255, 0, 128, 0.5),
+        2px 2px 0px #fff;
+    letter-spacing: 4px;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* Last 3 cards style */
+/* Last 3 cards style */
+/* Last 3 cards style */
+.card-label.second {
+    font-family: 'Georgia', serif;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    background: rgba(255, 255, 255, 0.92);
+    padding: 16px 36px;
+    border-radius: 20px;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18),
+                0 0 0 2px rgba(255,255,255,0.7);
+    animation: slideUp 0.5s ease forwards;
+}
+
+/* Card 4 — deep purple to orange gradient */
+.card-label.second.card-4 {
+    background: linear-gradient(135deg, #ff6ec7, #ffb347);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 2px 8px rgba(255,100,100,0.4));
+}
+
+/* Card 5 — electric blue to green */
+.card-label.second.card-5 {
+    background: linear-gradient(135deg, #00c6ff, #00ff88);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 2px 8px rgba(0,200,255,0.4));
+}
+
+/* Card 6 — golden shine */
+.card-label.second.card-6 {
+    background: linear-gradient(135deg, #f7971e, #ffd200, #f7971e);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 2px 8px rgba(255,200,0,0.5));
+}
+
+@keyframes popIn {
+    0%   { transform: translateX(-50%) scale(0.5); opacity: 0; }
+    70%  { transform: translateX(-50%) scale(1.1); opacity: 1; }
+    100% { transform: translateX(-50%) scale(1);   opacity: 1; }
+}
+
+@keyframes slideUp {
+    0%   { transform: translateX(-50%) translateY(20px); opacity: 0; }
+    100% { transform: translateX(-50%) translateY(0px);  opacity: 1; }
+}
+
+/* Sticker */
+.sticker {
+    position: fixed;
+    bottom: 120px;
+    right: 20px;
+    width: 20vw;
+    z-index: 500;
+    pointer-events: none;
+    animation: stickerPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.sticker.vanish {
+    animation: stickerVanish 0.4s ease forwards;
+}
+
+@keyframes stickerPop {
+    0%   { transform: scale(0) rotate(-15deg); opacity: 0; }
+    70%  { transform: scale(1.2) rotate(5deg);  opacity: 1; }
+    100% { transform: scale(1) rotate(0deg);    opacity: 1; }
+}
+
+@keyframes stickerVanish {
+    0%   { transform: scale(1) rotate(0deg);   opacity: 1; }
+    100% { transform: scale(0) rotate(15deg);  opacity: 0; }
+}
+
+/* Camera Flash */
+.camera-flash {
+    position: fixed;
+    inset: 0;
+    background: white;
+    z-index: 9997;
+    pointer-events: none;
+    opacity: 0;
+    animation: cameraFlash 0.6s ease forwards;
+}
+
+@keyframes cameraFlash {
+    0%   { opacity: 0; }
+    20%  { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- Two overlapping bg divs for smooth crossfade -->
+<div class="bg-overlay" id="bg-a"></div>
+<div class="bg-overlay" id="bg-b" style="opacity:0;"></div>
+
+<div class="scene">
+  <div class="carousel" id="carousel">
+    <div class="card"><img src="pic2.jpeg"></div>
+    <div class="card"><img src="pic3.jpeg"></div>
+    <div class="card"><img src="pic1.jpeg"></div>
+    <div class="card"><img src="pic4.jpeg"></div>
+    <div class="card"><img src="pic5.jpeg"></div>
+    <div class="card"><img src="my1.jpeg"></div>
+  </div>
+</div>
+
+<div class="card-label" id="card-label"></div>
+
+<button class="balloon-btn" onclick="onBalloonClick()"></button>
+<div class="balloon-string"></div>
+
+<script>
+const bgImages = [
+  "1st.jpg",
+  "2nd.jpg",
+  "3rd.jpg",
+  "4th.jpg",
+  "6th.jpg",
+  "5th.jpg"
+  ];
+
+const bgA = document.getElementById('bg-a');
+const bgB = document.getElementById('bg-b');
+let activeBg = 'a'; // which layer is currently visible
+let currentBgIndex = 0;
+
+// Set initial background
+bgA.style.backgroundImage = `url('${bgImages[0]}')`;
+
+function switchBackground(index) {
+  const nextImg = `url('${bgImages[index]}')`;
+  if (activeBg === 'a') {
+    bgB.style.backgroundImage = nextImg;
+    bgB.style.opacity = '1';
+    bgA.style.opacity = '0';
+    activeBg = 'b';
+  } else {
+    bgA.style.backgroundImage = nextImg;
+    bgA.style.opacity = '1';
+    bgB.style.opacity = '0';
+    activeBg = 'a';
+  }
+}
+
+const carousel = document.getElementById("carousel");
+const cards = document.querySelectorAll(".card");
+
+const cardTexts = [
+  { text: "Happy",    style: "first" },
+  { text: "Holiii",   style: "first" },
+  { text: "Cudieee",  style: "first" },
+  { text: "Life is beautiful and colourful May this holi add more love and colour to your life",  style: "second" },  // ✏️ change this
+  { text: "Keep smiling like this ... my cudieee😘😘😘",  style: "second" },  // ✏️ change this
+  { text: "Hehehehee... It's incomplete without this ",  style: "second" },  // ✏️ change this
+];
+
+let angle = 0;
+let frontIndex = 0;
+const step = 360 / cards.length;
+const radius = 250;
+
+function updateActiveCard(){
+  cards.forEach((card, i) => {
+    const rot = step * i;
+
+    // Remove old overlays
+    const old = card.querySelectorAll('.click-left, .click-right');
+    old.forEach(el => el.remove());
+
+    if(i === frontIndex){
+      card.classList.add('active');
+      card.style.transform = `rotateY(${rot}deg) translateZ(${radius}px) scale(1.25)`;
+
+      // Add left click zone
+      const leftZone = document.createElement('div');
+      leftZone.classList.add('click-left');
+      leftZone.onclick = () => rotate(1);
+
+      // Add right click zone
+      const rightZone = document.createElement('div');
+      rightZone.classList.add('click-right');
+      rightZone.onclick = () => rotate(-1);
+
+      card.appendChild(leftZone);
+      card.appendChild(rightZone);
+
+    } else {
+      card.classList.remove('active');
+      card.style.transform = `rotateY(${rot}deg) translateZ(${radius}px) scale(1)`;
+    }
+  });
+
+  // Update label text and style
+  const label = document.getElementById('card-label');
+  const current = cardTexts[frontIndex];
+
+  // Reset animation by removing and re-adding class
+  label.className = 'card-label';
+  label.textContent = current.text;
+
+  // Force reflow to restart animation
+  void label.offsetWidth;
+  label.classList.add(current.style);
+
+
+  // ✅ Show sticker only when card 3 (index 2) is active
+  if (frontIndex === 2) {
+    showSticker();
+  }
+
+}
+
+function setup(){
+  cards.forEach((card, i) => {
+    const rot = step * i;
+    card.style.transform = `rotateY(${rot}deg) translateZ(${radius}px)`;
+    card.style.transition = 'transform 0.6s ease, box-shadow 0.6s ease';
+  });
+  updateActiveCard();
+}
+
+function rotate(dir){
+  angle += step * dir;
+  carousel.style.transform = `rotateY(${angle}deg)`;
+
+  // Move front index in opposite direction of rotation
+  frontIndex = ((frontIndex - dir) % cards.length + cards.length) % cards.length;
+  updateActiveCard();
+
+  // Change background on each click, cycling through 3 images
+  currentBgIndex = (currentBgIndex + dir + bgImages.length) % bgImages.length;
+  switchBackground(currentBgIndex);
+}
+
+setup();
+
+function onBalloonClick() {
+  const balloon = document.querySelector('.balloon-btn');
+  const string = document.querySelector('.balloon-string');
+
+  // Pop the balloon
+  balloon.style.animation = 'none';
+  balloon.style.transition = 'transform 0.1s ease, opacity 0.2s ease';
+  balloon.style.transform = 'translateX(-50%) scale(1.5)';
+
+  setTimeout(() => {
+    balloon.style.transform = 'translateX(-50%) scale(0)';
+    balloon.style.opacity = '0';
+    string.style.opacity = '0';
+
+    // Play explosion video
+    playExplosion();
+  }, 100);
+}
+
+function playExplosion() {
+  // Create video element
+  const video = document.createElement('video');
+  video.classList.add('explosion-video');
+  video.src = 'explosion.mp4'; // 🔁 Change to your exact video filename
+  video.autoplay = true;
+  video.muted = true;
+  video.playsInline = true;
+
+  document.body.appendChild(video);
+
+  // Create black overlay that fades in
+const blackOverlay = document.createElement('div');
+blackOverlay.style.cssText = `
+    position: fixed;
+    inset: 0;
+    background: black;
+    z-index: 9998;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+    pointer-events: none;
+`;
+document.body.appendChild(blackOverlay);
+
+// Fade in black overlay first, then show video on top
+setTimeout(() => {
+    blackOverlay.style.opacity = '1';  // background slowly goes black
+}, 50);
+
+setTimeout(() => {
+    video.style.opacity = '1';         // video appears on top of black
+}, 200);
+
+  // When video ends → go to new page
+  // Force stop at 6 seconds
+setTimeout(() => {
+    video.style.transition = 'opacity 0.5s ease';
+    video.style.opacity = '0';
+    blackOverlay.style.opacity = '0';
+    setTimeout(() => {
+        window.location.href = 'last.html'; // 🔁 your URL here
+    }, 500);
+}, 6000);
+}
+
+
+let stickerShown = false;
+
+function showSticker() {
+    // Only show once per card 3 visit
+    if (stickerShown) return;
+    stickerShown = true;
+
+    // Create sticker
+    const sticker = document.createElement('img');
+    sticker.src = 'sticker.gif'; // 🔁 change to your exact gif filename
+    sticker.classList.add('sticker');
+    document.body.appendChild(sticker);
+
+    // After 2s → vanish sticker → then flash
+    setTimeout(() => {
+        sticker.classList.remove('sticker');
+        sticker.classList.add('sticker', 'vanish');
+
+        // Trigger camera flash while sticker vanishes
+        triggerFlash();
+
+        // Remove sticker from DOM after vanish
+        setTimeout(() => {
+            sticker.remove();
+            stickerShown = false; // reset so it shows again next time
+        }, 400);
+
+    }, 2000);
+}
+
+function triggerFlash() {
+    const flash = document.createElement('div');
+    flash.classList.add('camera-flash');
+    document.body.appendChild(flash);
+
+    // Remove flash after animation
+    setTimeout(() => flash.remove(), 600);
+}
+
+
+</script>
+</body>
+</html>
